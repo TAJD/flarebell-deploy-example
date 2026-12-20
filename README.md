@@ -44,7 +44,7 @@ Edit `settings.json`:
 | Key | Value |
 | --- | --- |
 | `hostname` | The hostname Flarebell will use. Must not already have a DNS record. |
-| `emailFrom` | The sender address. Its domain must have email sending turned on. |
+| `emailFrom` | The sender address. Its domain must have email sending turned on. Leave it empty to send from `alerts@` your hostname. |
 | `operatorEmail` | Your address. Receives mail when Flarebell itself fails. Must be verified. |
 | `accessTeamDomain` | `<team-name>.cloudflareaccess.com`, without `https://`. |
 | `accessAud` | The AUD tag from step 1. |

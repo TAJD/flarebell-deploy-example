@@ -91,11 +91,13 @@ wrangler() {
       echo "$3" >> "$FAKE_STATE/secrets.txt"
       ;;
     "email sending")
+      [ -z "${FAKE_EMAIL_AUTH_ERROR:-}" ] || { echo "Authentication error [code: 10000]" >&2; return 1; }
       printf '%s\n' "$FAKE_SENDING_DOMAINS" | tr ',' '\n' | while read -r d; do
         [ -n "$d" ] && printf 'subdomain: %s   status: enabled\n' "$d"
       done
       ;;
     "email routing")
+      [ -z "${FAKE_EMAIL_AUTH_ERROR:-}" ] || { echo "Authentication error [code: 10000]" >&2; return 1; }
       printf '%s\n' "$FAKE_ADDRESSES" | tr ',' '\n' | while read -r a; do
         [ -n "$a" ] && printf '%s   verified: 2026-12-20T00:00:00Z\n' "$a"
       done
@@ -314,8 +316,18 @@ new_case no-email
 (cd "$D" && node -e 'const fs = require("fs"); const s = JSON.parse(fs.readFileSync("settings.json", "utf8")); s.emailFrom = ""; fs.writeFileSync("settings.json", JSON.stringify(s));')
 run_setup
 expect_rc 0
-expect_out "not good at alerting without email"
-expect_calls_matching '^wrangler email sending' 0
+expect_out "alerts come from alerts@flarebell.test.example.com"
+expect_calls "wrangler email sending list flarebell.test.example.com" 1
+expect_out "Email sending: OK for flarebell.test.example.com"
+
+new_case email-unreadable
+export FAKE_EMAIL_AUTH_ERROR=1
+run_setup
+unset FAKE_EMAIL_AUTH_ERROR
+expect_rc 0
+expect_out "Email sending: could not check"
+expect_out "Operator address: could not check"
+if grep -qF "not found for" "$D/out.txt" 2>/dev/null || grep -qF "is not a destination address" "$D/out.txt" 2>/dev/null; then fail "an unreadable email setting must not be reported as missing"; fi
 
 if [ "$fails" -gt 0 ]; then
   echo "$fails check(s) failed"

@@ -224,21 +224,25 @@ fi
 say ""
 say "Checks for the steps you do by hand:"
 
-if [ -z "$EMAIL_FROM" ]; then
-  say "Email sending: skipped because emailFrom is empty. Flarebell is not good at alerting without email. Turn on email sending for your domain, put the sender in emailFrom and run setup again."
-else
+if [ -n "$EMAIL_FROM" ]; then
   EMAIL_DOMAIN="${EMAIL_FROM#*@}"
-  if SENDING="$($WRANGLER email sending list "$EMAIL_DOMAIN" 2>&1)" && exists_in "$SENDING" "$EMAIL_DOMAIN"; then
-    say "Email sending: OK for $EMAIL_DOMAIN"
-  else
-    say "Email sending: not found for $EMAIL_DOMAIN. In the dashboard go to Compute > Email Service > Email Sending > Onboard Domain and add $EMAIL_DOMAIN, or run: npx wrangler email sending enable $EMAIL_DOMAIN"
-  fi
+else
+  EMAIL_DOMAIN="$HOSTNAME_VALUE"
+  say "Sender: emailFrom is empty, so alerts come from alerts@$HOSTNAME_VALUE."
+fi
+if ! SENDING="$($WRANGLER email sending list "$EMAIL_DOMAIN" 2>&1)"; then
+  say "Email sending: could not check, because this sign-in can't read email settings. In the dashboard, check that Compute > Email Service > Email Sending lists $EMAIL_DOMAIN. Without it Flarebell can't email, and it isn't good at alerting without email."
+elif exists_in "$SENDING" "$EMAIL_DOMAIN"; then
+  say "Email sending: OK for $EMAIL_DOMAIN"
+else
+  say "Email sending: not found for $EMAIL_DOMAIN. In the dashboard go to Compute > Email Service > Email Sending > Onboard Domain and add $EMAIL_DOMAIN, or run: npx wrangler email sending enable $EMAIL_DOMAIN"
 fi
 
 if [ -z "$OPERATOR_EMAIL" ]; then
   say "Operator address: operatorEmail is empty, so nobody hears when Flarebell itself fails. Put an address in operatorEmail and run setup again."
+elif ! ADDRESSES="$($WRANGLER email routing addresses list 2>&1)"; then
+  say "Operator address: could not check, because this sign-in can't read email settings. In the dashboard, check that Email Routing > Destination Addresses shows $OPERATOR_EMAIL as verified."
 else
-  ADDRESSES="$($WRANGLER email routing addresses list 2>&1 || true)"
   OPERATOR_LOWER="$(printf '%s' "$OPERATOR_EMAIL" | tr '[:upper:]' '[:lower:]')"
   OPERATOR_LINE="$(printf '%s\n' "$ADDRESSES" | tr '[:upper:]' '[:lower:]' | grep -F -- "$OPERATOR_LOWER" | head -n 1 || true)"
   if [ -z "$OPERATOR_LINE" ]; then
