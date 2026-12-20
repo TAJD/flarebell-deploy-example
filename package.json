@@ -1,0 +1,12 @@
+{
+  "name": "flarebell-deploy-example",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "setup": "bash setup.sh",
+    "test": "bash setup.test.sh"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
+}

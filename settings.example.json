@@ -1,0 +1,8 @@
+{
+  "hostname": "flarebell.example.com",
+  "emailFrom": "alerts@flarebell.example.com",
+  "operatorEmail": "you@example.com",
+  "accessTeamDomain": "your-team.cloudflareaccess.com",
+  "accessAud": "paste-the-aud-tag-here",
+  "name": "flarebell"
+}
