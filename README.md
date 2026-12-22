@@ -4,6 +4,16 @@ One script that puts [Flarebell](https://github.com/TAJD/flarebell) on your own 
 downloads a numbered release, creates the Cloudflare resources it needs, applies the database
 migrations and deploys. You can run it again at any time: it creates only what is missing.
 
+## Install it with a coding agent
+
+Paste this into your coding agent. You sign in to Cloudflare and open its verification emails.
+
+```text
+Deploy Flarebell to my Cloudflare account. Clone https://github.com/TAJD/flarebell-deploy-example and follow its AGENTS.md. Before you change anything in my account outside its setup script, tell me what and wait for my yes.
+```
+
+To run it yourself, follow the rest of this page.
+
 ## What you need
 
 - A domain on Cloudflare, using Cloudflare DNS. Flarebell gets its own hostname in it, such as
@@ -12,10 +22,10 @@ migrations and deploys. You can run it again at any time: it creates only what i
 - Node 22 or later, and the [GitHub CLI](https://cli.github.com/) (`gh`), signed in.
 - A Cloudflare login: run `npx wrangler login`, or set `CLOUDFLARE_API_TOKEN`.
 
-## Three steps you do by hand
+## Three steps the script doesn't do
 
-Cloudflare does not let a script do these, so do them first. The script checks the last two and
-tells you what is missing.
+Do these first, in the Cloudflare dashboard. If your login can read email settings, the script
+checks the last two and tells you what is missing.
 
 1. **Create the Access application.** In Zero Trust, go to Access controls > Applications >
    Create new application > Self-hosted and private. Add your hostname with the path `admin`, and
