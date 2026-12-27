@@ -6,7 +6,8 @@ to run twice. Read `README.md` for the full picture.
 ## Rules
 
 - Never commit `settings.json` or `values.json`. They are git-ignored; keep it that way.
-- Do not paste account IDs, API tokens or the Access AUD into commits, tickets or chat logs.
+- Keep account IDs and the Access AUD out of commits and tickets. Keep API tokens out of commits,
+  tickets and chat.
 - Change the account only through `setup.sh`, apart from step 3. Before each change in step 3, say
   exactly what you will create and wait for the person's yes.
 - Never ask for an API token in chat. If you need one, the person sets it in the environment.
@@ -41,8 +42,22 @@ to run twice. Read `README.md` for the full picture.
 5. `npm install`, then `npm run setup`. Read the output.
 6. The last section lists the manual steps as `OK` or what is missing and how to fix it. Pass
    each missing item to the person, then run `npm run setup` again until all are `OK`.
-7. Tell the person the dashboard address, `https://<hostname>/admin`, and point them to
-   https://tajd.github.io/flarebell/connect/ to connect an app.
+   The exception is `Email sending:` or `Operator address:` followed by `could not check, because
+   this sign-in can't read email settings`. A `wrangler login` can't read them, so don't run setup
+   again for that line. If you have a Cloudflare connection, check both through it: the sender's
+   domain is in `GET /zones/{zone_id}/email/sending/subdomains`, and the operator address is
+   verified in `GET /accounts/{account_id}/email/routing/addresses`. Otherwise ask the person to
+   check in the dashboard, where the line says.
+7. Tell the person the dashboard address, `https://<hostname>/admin`.
+8. Check that alerts arrive. This needs the person's sign-in and mailbox, so ask them to do the
+   following, and wait:
+   - Sign in at `https://<hostname>/admin`.
+   - Connect an app, with their own address on the team:
+     https://tajd.github.io/flarebell/connect/
+   - Open the email and press **Confirm my address**.
+   - Press **Send a test email** on the app's page.
+
+   The install is finished when that email arrives.
 
 ## Upgrade
 

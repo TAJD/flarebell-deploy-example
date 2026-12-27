@@ -83,10 +83,15 @@ Migrations are applied before the new version is deployed.
 
 ## Remove it
 
-Replace `flarebell` with your `name` if you set one, and add that name and a hyphen in front of
-each bucket and queue name.
+First empty the R2 bucket, which can't be deleted while it holds samples: in the dashboard, go to
+R2 object storage, choose the bucket, then Settings > Empty Bucket. The bucket is
+`flarebell-samples`, or `<name>-samples` for a copy with its own `name`.
+
+For the default copy:
 
 ```bash
+npx wrangler queues consumer remove error-events flarebell
+npx wrangler queues consumer remove notifications flarebell
 npx wrangler delete flarebell
 npx wrangler d1 delete flarebell
 npx wrangler kv namespace delete --namespace-id <kv id from values.json>
@@ -97,8 +102,23 @@ npx wrangler queues delete notifications
 npx wrangler queues delete notifications-dlq
 ```
 
+For a copy named `flarebell-test` (put your own `name` in its place):
+
+```bash
+npx wrangler queues consumer remove flarebell-test-error-events flarebell-test
+npx wrangler queues consumer remove flarebell-test-notifications flarebell-test
+npx wrangler delete flarebell-test
+npx wrangler d1 delete flarebell-test
+npx wrangler kv namespace delete --namespace-id <kv id from values.json>
+npx wrangler r2 bucket delete flarebell-test-samples
+npx wrangler queues delete flarebell-test-error-events
+npx wrangler queues delete flarebell-test-error-events-dlq
+npx wrangler queues delete flarebell-test-notifications
+npx wrangler queues delete flarebell-test-notifications-dlq
+```
+
 Then delete the Access application and the destination addresses in the dashboard if you no
-longer need them. Empty the R2 bucket first if it holds samples.
+longer need them.
 
 ## Tests
 
